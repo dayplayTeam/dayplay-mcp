@@ -1,7 +1,8 @@
 {
   "name": "@dayplayai/mcp-server",
   "version": "2.2.7",
-  "description": "Dayplay MCP \u2014 verified real-time physical intelligence for AI agents \u2014 live across all major US metros, with the SF Bay Area as flagship market. Places, events & walkable itineraries from a verified 40-tool catalog (Anti-Drift Guarantee). Remote endpoint: https://api.dayplay.io/mcp",
+  "description": "Dayplay MCP — verified places and events near a latitude and longitude. Catalog and search tools require that point. Live across all major US metros, with the SF Bay Area as flagship market. Named neighborhoods without coordinates are San Francisco, Oakland, and Berkeley. 40-tool catalog: open feeds, search, saves, and outing planning (gated tools need a free account via Google connect). An empty result means nothing matched nearby. Remote endpoint: https://api.dayplay.io/mcp",
+
   "keywords": [
     "mcp",
     "model-context-protocol",

@@ -1,8 +1,8 @@
-# Dayplay MCP — Verified Real-Time Physical Intelligence for Major Metros Nationwide
+# Dayplay MCP — Places and events near a point
 
 **Dayplay MCP** · v2.2.7 · MIT
 
-Dayplay gives AI agents verified real-time physical intelligence — places, events, and walkable itineraries — live across all **major US metros**, with the **SF Bay Area as flagship market**.
+Dayplay gives AI agents verified places, events, and itineraries near a latitude and longitude. Catalog and search tools require that point. Live across all **major US metros**, with the **SF Bay Area as flagship market**. Named neighborhoods that resolve without coordinates are San Francisco, Oakland, and Berkeley.
 
 [![Run on Apify](https://img.shields.io/badge/Apify_Store-Dayplay%20Actor-orange?logo=apify)](https://apify.com/dayplay/dayplay-local-intelligence)
 
@@ -12,9 +12,9 @@ Dayplay gives AI agents verified real-time physical intelligence — places, eve
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dayplayteam/dayplay-mcp)
 
-A zero-configuration MCP server that gives any AI agent a *locally grounded* concierge — live across all **major US metros**, with the **SF Bay Area as flagship market** — curated places, verified real-time events, and neighborhood binding that eliminates cross-metro and cross-bay drift (Anti-Drift Guarantee).
+A zero-configuration MCP server that gives any AI agent places and events around a point. Pass `lat` and `lng` (or `user_lat` and `user_lng` on search and the decision feed). Results stay inside that radius. Live across all **major US metros**, with the **SF Bay Area as flagship market**.
 
-> 🔒 **Coverage: verified real-time physical intelligence.** Dayplay is live across all **major US metros**, with the **SF Bay Area as flagship market** (San Francisco, Oakland, and Berkeley — 35 neighborhood centroids). Live inventory is **not** uniform across every metro yet, so the rule is simple: **call the coverage tools first and trust what they return.** If a location comes back as not-yet-live or out of market, the agent must say so plainly — *"Dayplay doesn't have live coverage for \<location\> yet"* — and must **not** fabricate venues, events, dates, hours, or neighborhoods for it. Zero results for a covered query are reported honestly, never filled with invented places. This per-request check is what keeps the nationwide posture truthful.
+> Pass a point on every catalog and search call. `get_locals_favorites` takes a city instead. `get_neighborhoods` and `get_marketing_neighborhoods` list San Francisco, Oakland, and Berkeley and do not need a point. An empty result means nothing matched nearby. Do not invent venues, events, dates, or hours.
 
 **Remote endpoint:** `https://api.dayplay.io/mcp` (Streamable HTTP / MCP)
 
@@ -24,7 +24,7 @@ A zero-configuration MCP server that gives any AI agent a *locally grounded* con
 
 ### Cursor
 
-**Option A — direct remote server (recommended, no install).** Add to `~/.cursor/mcp.json` or this repo's `.cursor/mcp.json`:
+**Option A — direct remote server (recommended, no install).** Add to `~/.cursor/mcp.json` or this repo's `.cursor/mcp.json`, then connect and sign in with Google when Cursor prompts (same flow as Notion):
 
 ```json
 {
@@ -35,6 +35,8 @@ A zero-configuration MCP server that gives any AI agent a *locally grounded* con
   }
 }
 ```
+
+Cursor discovers Dayplay’s OAuth metadata from `WWW-Authenticate` and opens Google sign-in before tools load.
 
 **Option B — run from source (local stdio bridge for stdio-only clients):**
 
@@ -127,7 +129,7 @@ Run it from a [run-from-source](#option-b--run-from-source-local-stdio-bridge-fo
 
 ## Tools
 
-The catalog spans all **major US metros**, with the SF Bay Area as flagship market (San Francisco, Oakland, Berkeley — 35 centroids). Live coverage is verified per request under the Anti-Drift Guarantee: zero fabricated places, events, or hours.
+Every catalog and search tool takes a latitude and longitude and returns what is nearby. Live across all **major US metros**, with the SF Bay Area as flagship market. A city with no matching rows comes back empty. Do not treat that empty list as a refusal to search, and do not fill it with invented places.
 
 **Open tools** run immediately — no account needed. **Gated tools** return `401` on first call. Every connection path — the remote URL and the local stdio bridge — serves this same 40-tool catalog, and a host connected through either path opens Google sign-in for gated tools.
 
@@ -139,15 +141,16 @@ The catalog spans all **major US metros**, with the SF Bay Area as flagship mark
 - `get_decision_feed` — ranked decision feed (send `user_lat` / `user_lng`)
 - `browse_places` — places inside a radius, sorted by distance
 - `get_listing` — full detail for one place or venue by `id`
-- `get_top_restaurants` / `get_top_venues` — ranked lists, optional city
+- `get_top_restaurants` / `get_top_venues` — ranked lists near a point. `city` is optional on restaurants.
 - `get_local_gems` — curated local gems
 - `get_locals_favorites` — locals' favorites
 - `get_venue_events` — upcoming events at one venue (`id`)
 - `get_subcategories` / `get_genres` / `get_event_bridge` — taxonomy feeds
 
-### Marketing feeds (open, X-API-Key)
+### Marketing feeds (open)
 
-- `get_marketing_events` / `get_marketing_places` / `get_marketing_neighborhoods` — catalog feeds; forward an `X-API-Key` header. `get_marketing_neighborhoods` returns the **live-market neighborhood centroids with coordinates and radii** (currently the 35 SF Bay Area hubs; new metros appear here as they go live).
+- `get_marketing_events` / `get_marketing_places` — events and places near a point. `lat` and `lng` are required. The server attaches its marketing credential; the caller does not send one.
+- `get_marketing_neighborhoods` — San Francisco, Oakland, and Berkeley. No coordinates required.
 
 ### Search 🔒 *free account*
 
@@ -174,16 +177,15 @@ The original five names are part of the 40-tool catalog: `get_neighborhoods`, `g
 
 Most local AI answers fail the same way: a "Mission" recommendation lands in Oakland, a "Berkeley" event is actually in San Jose, and a walking itinerary silently requires a bridge crossing.
 
-**Scope:** live across all major US metros, with the SF Bay Area as flagship market. Live coverage is verified per request under the Anti-Drift Guarantee.
+**Scope:** a latitude and longitude, plus a radius. Live across all major US metros, with the SF Bay Area as flagship market. The named-neighborhood list without a point is San Francisco, Oakland, and Berkeley.
 
 **Dayplay receipts:**
 
-- **Spatially verified.** Every place and event result is validated against neighborhood centroid coordinates and radii pulled live from `get_neighborhoods` (currently 35 SF Bay Area hubs; the same check applies to each metro as it comes online).
-- **Neighborhood-bound queries.** `neighborhood` is an exact-match binding parameter, not a fuzzy keyword hint — results outside the bound radius are dropped, not ranked down.
-- **Zero cross-metro drift.** No Oakland result in a San Francisco query. No Brooklyn result in a Manhattan query. No bridge, tunnel, or cross-river hop presented as a walkable leg.
-- **Real-time, not stale.** `get_events` queries verified occurrences by `date`, so "tonight" means tonight — not an SEO page from last season.
-- **Out-of-market refusal.** A market that isn't live yet is refused before any upstream call, and the surfaced copy states the coverage boundary rather than returning plausible-but-wrong geography. As new metros go live, the same guard extends to them automatically.
-- **Honest emptiness.** If a bounded query has no verified matches, it returns nothing rather than padding with invented places.
+- **Point first.** Catalog and search tools require `lat` and `lng`, or `user_lat` and `user_lng`. The read is a box around that point.
+- **Neighborhood binding.** When a tool accepts `neighborhood`, it is an exact name, not a fuzzy hint. Results outside the requested radius are dropped.
+- **No invented geography.** Do not add a venue, event, date, or hour that the tool did not return.
+- **Date-bounded events.** `get_events` and `get_marketing_events` take a `date` of `YYYY-MM-DD`.
+- **Honest emptiness.** A point with no matching rows returns an empty list. Say that nothing matched nearby.
 
 That is the product: the answer stays where you are.
 

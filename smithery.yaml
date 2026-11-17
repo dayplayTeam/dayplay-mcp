@@ -1,10 +1,13 @@
 name: dayplay
-displayName: Dayplay — Verified Physical Intelligence for Major Metros Nationwide
+displayName: Dayplay — Places and events near a point
 description: >-
-  Verified real-time physical intelligence for AI agents — live across all
-  major US metros, with the SF Bay Area as flagship market. Places, events &
-  walkable itineraries from a verified 40-tool catalog (Anti-Drift Guarantee).
-  Remote endpoint: https://api.dayplay.io/mcp
+  Verified places and events near a latitude and longitude. Catalog and search
+  tools require that point. Live across all major US metros, with the SF Bay
+  Area as flagship market. Named neighborhoods without coordinates are San
+  Francisco, Oakland, and Berkeley. 40-tool catalog: open feeds
+  (today/weekend/live-now, browse, venues, gems) plus gated search, saves, and
+  outing planning via free Google connect. An empty result means nothing
+  matched nearby. Remote endpoint: https://api.dayplay.io/mcp
 version: 2.2.7
 
 license: MIT
@@ -33,7 +36,7 @@ examples:
   - "Find a place open right now in North Beach with a 4.5+ rating."
   - "Build me a Saturday itinerary that never leaves Bernal Heights."
   - "Which Berkeley events are on this weekend?"
-  - "What's on in Austin tonight? (coverage is verified per request - a metro not yet live returns an honest out-of-market result, never fabricated data)"
+  - "What's on in Austin tonight? Pass Austin's latitude and longitude. An empty result means nothing matched nearby."
 startCommand:
   type: http
   url: https://api.dayplay.io/mcp
