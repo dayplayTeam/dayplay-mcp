@@ -36,14 +36,27 @@ const log = (...args) => console.error("[dayplay-mcp]", ...args);
 
 /** Build a connected remote client. */
 async function connectRemote() {
-  const client = new Client(
-    { name: "dayplay-mcp-proxy", version: "2.0.0" },
-    { capabilities: {} },
-  );
   const authProvider = await createAuthProvider(ENDPOINT, log);
-  const transport = new StreamableHTTPClientTransport(new URL(ENDPOINT), { authProvider });
-  await client.connect(transport);
-  return client;
+  const attempt = async () => {
+    const client = new Client(
+      { name: "dayplay-mcp-proxy", version: "2.0.0" },
+      { capabilities: {} },
+    );
+    const transport = new StreamableHTTPClientTransport(new URL(ENDPOINT), { authProvider });
+    await client.connect(transport);
+    return client;
+  };
+  try {
+    return await attempt();
+  } catch (error) {
+    const unauthorized = error instanceof UnauthorizedError || error?.name === "UnauthorizedError";
+    // Sign-in completes inside redirectToAuthorization, so the SDK still
+    // reports Unauthorized; retry once now that tokens are saved.
+    if (unauthorized && authProvider.tokens()) {
+      return attempt();
+    }
+    throw error;
+  }
 }
 
 async function callRemote(remote, request) {

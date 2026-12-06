@@ -35,13 +35,16 @@ function openBrowser(target) {
     return;
   }
   const command = process.platform === "darwin" ? "open" : "xdg-open";
-  spawn(command, [url], { detached: true, stdio: "ignore" }).unref();
+  const child = spawn(command, [url], { detached: true, stdio: "ignore" });
+  child.on("error", () => {});
+  child.unref();
 }
 
 export async function createAuthProvider(endpoint, log) {
   const origin = new URL(endpoint).origin;
   let state = readState();
-  let waitForCode = () => Promise.reject(new Error("Dayplay connect is not waiting"));
+  // Set only while a sign-in is in progress.
+  let waitForCode = null;
 
   const callback = http.createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -50,11 +53,16 @@ export async function createAuthProvider(endpoint, log) {
       res.end();
       return;
     }
+    const pending = waitForCode;
+    if (!pending) {
+      res.writeHead(400, { "content-type": "text/html; charset=utf-8" });
+      res.end("<p>Dayplay is not waiting for a sign-in.</p>");
+      return;
+    }
+    waitForCode = null;
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     res.end("<p>Dayplay is connected. You can close this tab.</p>");
-    const code = url.searchParams.get("code");
-    const error = url.searchParams.get("error");
-    waitForCode(code, error);
+    pending(url.searchParams.get("code"), url.searchParams.get("error"));
   });
   await new Promise((resolve, reject) => {
     callback.once("error", reject);
@@ -104,6 +112,7 @@ export async function createAuthProvider(endpoint, log) {
       log("Opening a browser to connect Dayplay. Sign in with Google, then retry the tool if it does not finish.");
       const code = await new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
+          waitForCode = null;
           reject(new Error("Dayplay connect timed out. Sign in with Google and call the tool again."));
         }, 3 * 60 * 1000);
         waitForCode = (nextCode, error) => {
