@@ -6,7 +6,7 @@ Dayplay gives AI agents verified places, events, and itineraries near a latitude
 
 [![Run on Apify](https://img.shields.io/badge/Apify_Store-Dayplay%20Actor-orange?logo=apify)](https://apify.com/dayplay/dayplay-local-intelligence)
 
-[![smithery badge](https://smithery.ai/badge/dayplayai/dayplay)](https://smithery.ai/servers/dayplayai/dayplay)
+[![LightNow capabilities](https://lightnow.ai/badge/io.github.dayplayTeam/dayplay-mcp)](https://lightnow.ai/servers/io.github.dayplayTeam/dayplay-mcp)
 
 [![dayplayTeam/dayplay-mcp MCP server](https://glama.ai/mcp/servers/dayplayTeam/dayplay-mcp/badges/score.svg)](https://glama.ai/mcp/servers/dayplayTeam/dayplay-mcp)
 
